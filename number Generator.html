@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สถาบันคำนวณเลขมงคล | โผยเลขนำโชค</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&family=Cinzel:wght@500;600;700&family=Mitr:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#120a1f;
+    --bg-deep-2:#1d0f33;
+    --violet:#5b2c8f;
+    --violet-light:#9b6fd6;
+    --wine:#3a0e2e;
+    --wine-light:#7a1f4f;
+    --gold:#c9a227;
+    --gold-light:#f0d387;
+    --gold-dim:#8a7326;
+    --cream:#ece3ff;
+    --text-muted:#a79ac2;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Prompt','Sarabun',sans-serif;
+    background:
+      radial-gradient(circle at 15% 8%, rgba(155,111,214,0.22), transparent 42%),
+      radial-gradient(circle at 85% 15%, rgba(201,162,39,0.10), transparent 40%),
+      radial-gradient(circle at 50% 95%, rgba(122,31,79,0.25), transparent 50%),
+      linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-deep-2) 100%);
+    background-attachment:fixed;
+    color:var(--cream);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:24px 16px 12px;
+    position:relative;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background-image:radial-gradient(rgba(240,211,135,0.08) 1px, transparent 1px);
+    background-size:28px 28px;
+    opacity:0.5;
+    z-index:0;
+  }
+
+  /* Twinkling starfield */
+  .stars-layer{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+  .star{
+    position:absolute; border-radius:50%; background:#fff;
+    box-shadow:0 0 6px 1px rgba(255,255,255,0.9);
+    animation-name:twinkle; animation-timing-function:ease-in-out; animation-iteration-count:infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{ opacity:0.15; transform:scale(0.7); }
+    50%{ opacity:1; transform:scale(1.4); }
+  }
+
+  /* Drifting smoke / nebula mist */
+  .smoke-layer{ position:fixed; inset:-15%; z-index:0; pointer-events:none; overflow:hidden; filter:blur(50px); }
+  .smoke{ position:absolute; border-radius:50%; opacity:0.55; animation:drift ease-in-out infinite alternate; }
+  .smoke.s1{ width:65%; height:55%; top:-8%; left:-10%; background:radial-gradient(circle, rgba(155,111,214,0.35), transparent 70%); animation-duration:26s; }
+  .smoke.s2{ width:60%; height:60%; top:45%; left:35%; background:radial-gradient(circle, rgba(122,31,79,0.32), transparent 70%); animation-duration:33s; }
+  .smoke.s3{ width:55%; height:50%; top:10%; left:55%; background:radial-gradient(circle, rgba(201,162,39,0.16), transparent 70%); animation-duration:40s; }
+  @keyframes drift{
+    0%{ transform:translate(0,0) scale(1); }
+    50%{ transform:translate(6%,-5%) scale(1.12); }
+    100%{ transform:translate(-5%,7%) scale(0.94); }
+  }
+
+  .container{
+    width:100%;
+    max-width:520px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    position:relative;
+    z-index:1;
+  }
+
+  /* Header */
+  header{ text-align:center; margin-bottom:22px; padding-top:10px; }
+  .emblem{ font-size:32px; margin-bottom:6px; filter:drop-shadow(0 0 10px rgba(155,111,214,0.6)); }
+  h1{
+    font-family:'Cinzel',serif;
+    font-weight:600;
+    font-size:clamp(21px, 5.6vw, 28px);
+    background:linear-gradient(180deg, var(--gold-light), var(--gold) 55%, #9c7d24);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    letter-spacing:1px;
+    text-shadow:0 0 24px rgba(201,162,39,0.15);
+  }
+  .subtitle{ margin-top:8px; font-size:13.5px; color:var(--text-muted); line-height:1.6; max-width:390px; }
+  .divider{ width:130px; height:1px; margin:14px auto 0; background:linear-gradient(90deg, transparent, var(--gold), transparent); position:relative; }
+  .divider::before{ content:"✦"; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:var(--gold); font-size:11px; background:var(--bg-deep); padding:0 6px; }
+
+  /* Input Card */
+  .input-card{
+    width:100%;
+    background:linear-gradient(145deg, rgba(155,111,214,0.07), rgba(255,255,255,0.015));
+    border:1px solid rgba(201,162,39,0.28);
+    border-radius:16px;
+    padding:20px 18px;
+    backdrop-filter:blur(6px);
+    margin-bottom:20px;
+    box-shadow:0 0 30px rgba(91,44,143,0.15) inset;
+  }
+  .input-group{ display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+  .input-group:last-of-type{margin-bottom:0;}
+  label{ font-size:13px; color:var(--gold-light); font-weight:500; display:flex; align-items:center; gap:6px; }
+  select{
+    appearance:none; -webkit-appearance:none; width:100%;
+    padding:12px 40px 12px 14px; border-radius:10px;
+    border:1px solid rgba(201,162,39,0.32);
+    background-color:rgba(18,10,31,0.65);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a227' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat:no-repeat; background-position:right 12px center; background-size:16px;
+    color:var(--cream); font-family:'Prompt',sans-serif; font-size:14.5px; outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  select:focus{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,162,39,0.15); }
+  select option{ background:#1c1030; color:var(--cream); }
+
+  /* Button */
+  .reveal-btn{
+    position:relative; width:100%; padding:16px; margin-top:4px; border:none; border-radius:14px;
+    font-family:'Cinzel',serif; font-size:16px; font-weight:600; letter-spacing:0.5px; color:#2a1a05;
+    background:linear-gradient(135deg, #f3d576, #c9a227 45%, #8a6f1f 100%);
+    box-shadow:0 6px 20px rgba(201,162,39,0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+    cursor:pointer; overflow:hidden; transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .reveal-btn:hover:not(:disabled){ transform:translateY(-2px); box-shadow:0 10px 26px rgba(201,162,39,0.45), inset 0 1px 0 rgba(255,255,255,0.4); }
+  .reveal-btn:active:not(:disabled){ transform:translateY(0px); }
+  .reveal-btn:disabled{ cursor:not-allowed; opacity:0.9; }
+  .reveal-btn.working{ animation: pulseGlow 1s ease-in-out infinite, shakeBtn 0.35s ease-in-out infinite; color:transparent; }
+  .btn-label{ position:relative; z-index:2; }
+  .btn-loading-text{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#2a1a05; font-weight:600; font-size:14.5px; opacity:0; }
+  .reveal-btn.working .btn-loading-text{ opacity:1; }
+  .reveal-btn.working .btn-label{ opacity:0; }
+  @keyframes pulseGlow{
+    0%,100%{ box-shadow:0 6px 20px rgba(201,162,39,0.35), 0 0 0px rgba(201,162,39,0.5);}
+    50%{ box-shadow:0 6px 30px rgba(201,162,39,0.8), 0 0 40px rgba(155,111,214,0.5);}
+  }
+  @keyframes shakeBtn{
+    0%,100%{ transform:translateX(0) rotate(0deg); }
+    25%{ transform:translateX(-2px) rotate(-0.5deg); }
+    75%{ transform:translateX(2px) rotate(0.5deg); }
+  }
+
+  .mystic-loader{ display:none; flex-direction:column; align-items:center; gap:10px; margin:6px 0 18px; }
+  .mystic-loader.show{ display:flex; }
+  .mystic-ring{
+    width:56px; height:56px; border-radius:50%;
+    border:2px solid rgba(201,162,39,0.15);
+    border-top-color:var(--gold); border-right-color:var(--violet-light);
+    animation:spin 1.1s linear infinite; position:relative;
+  }
+  .mystic-ring::after{
+    content:"✧"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:20px; color:var(--gold); animation:spinReverse 2.2s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  @keyframes spinReverse{ to{ transform:rotate(-360deg); } }
+  .mystic-text{ font-size:13px; color:var(--gold-light); letter-spacing:1px; }
+
+  /* The Slip */
+  .slip-wrap{ width:100%; display:none; margin-top:6px; }
+  .slip-wrap.show{ display:block; animation:slipReveal .7s cubic-bezier(.2,.9,.25,1) both; }
+  @keyframes slipReveal{
+    0%{ opacity:0; transform:translateY(18px) scale(0.96); filter:blur(4px);}
+    100%{ opacity:1; transform:translateY(0) scale(1); filter:blur(0);}
+  }
+
+  .slip{
+    position:relative; border-radius:18px; padding:26px 20px 22px;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(155,111,214,0.16), transparent 55%),
+      radial-gradient(circle at 85% 95%, rgba(122,31,79,0.35), transparent 55%),
+      linear-gradient(160deg, #1a0e2e 0%, #260f38 45%, #170a24 100%);
+    border:1px solid var(--gold);
+    box-shadow:0 0 0 1px rgba(201,162,39,0.15), 0 0 40px rgba(91,44,143,0.4), 0 20px 45px rgba(0,0,0,0.5);
+    overflow:hidden;
+  }
+  .slip::before, .slip::after{
+    content:""; position:absolute; left:14px; right:14px; height:1px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent); opacity:0.6;
+  }
+  .slip::before{ top:14px; }
+  .slip::after{ bottom:14px; }
+  .slip-corner{ position:absolute; width:26px; height:26px; border:2px solid var(--gold); opacity:0.7; }
+  .slip-corner.tl{ top:8px; left:8px; border-right:none; border-bottom:none; }
+  .slip-corner.tr{ top:8px; right:8px; border-left:none; border-bottom:none; }
+  .slip-corner.bl{ bottom:8px; left:8px; border-right:none; border-top:none; }
+  .slip-corner.br{ bottom:8px; right:8px; border-left:none; border-top:none; }
+
+  .slip-header{ text-align:center; margin-bottom:6px; position:relative; z-index:2; }
+  .slip-header .stamp{ font-size:11px; letter-spacing:3px; color:var(--gold); opacity:0.8; text-transform:uppercase; }
+  .slip-header h2{ font-family:'Cinzel',serif; font-size:18px; color:var(--gold-light); margin-top:4px; font-weight:600; }
+  .slip-header .seed-line{ font-size:12px; color:var(--text-muted); margin-top:4px; }
+
+  /* Tip-sheet cross grid (เลขเด่น / เลขล่าง layout) */
+  .tip-grid-wrap{ position:relative; z-index:2; display:flex; justify-content:center; margin:14px 0 4px; opacity:0; animation:fadeUp .5s ease forwards; animation-delay:.05s; }
+  .tip-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr);
+    width:160px; aspect-ratio:1;
+  }
+  .tip-grid .cell{
+    display:flex; align-items:center; justify-content:center; position:relative;
+    font-family:'Cinzel',serif; font-size:22px; font-weight:700; color:var(--gold-light);
+    text-shadow:0 0 10px rgba(201,162,39,0.5);
+  }
+  .tip-grid .cell.line-r{ border-right:2px solid rgba(201,162,39,0.55); }
+  .tip-grid .cell.line-b{ border-bottom:2px solid rgba(201,162,39,0.55); }
+  .tip-grid .cell.center-box{
+    color:var(--gold); font-size:24px;
+  }
+  .tip-grid .cell.center-box::before{
+    content:""; position:absolute; inset:10px; border:2px solid var(--gold); border-radius:4px;
+    box-shadow:0 0 10px rgba(201,162,39,0.4);
+  }
+  .tip-grid .cell sup{ font-size:11px; margin-left:1px; position:relative; top:-8px; }
+
+  .tip-lines{ position:relative; z-index:2; width:100%; margin-top:10px; }
+  .tip-row{
+    display:flex; align-items:baseline; gap:8px; padding:6px 4px;
+    border-bottom:1px dashed rgba(201,162,39,0.2);
+    font-size:13.5px;
+  }
+  .tip-row:last-child{ border-bottom:none; }
+  .tip-label{ flex-shrink:0; color:var(--gold-light); font-weight:500; min-width:80px; }
+  .tip-value{ color:var(--cream); font-family:'Cinzel',serif; font-weight:600; letter-spacing:0.5px; }
+  .tip-value-col{ display:flex; flex-direction:column; gap:2px; }
+  .tip-value-col div{ color:var(--cream); font-family:'Cinzel',serif; font-weight:600; letter-spacing:0.5px; }
+  @keyframes fadeUp{ 0%{ opacity:0; transform:translateY(10px);} 100%{ opacity:1; transform:translateY(0);} }
+
+  /* Lucky color */
+  .lucky-color-row{
+    position:relative; z-index:2; display:flex; align-items:center; justify-content:center; gap:10px;
+    margin-top:14px; padding:10px 14px; border-radius:12px;
+    background:rgba(0,0,0,0.18); border:1px solid rgba(201,162,39,0.25);
+  }
+  .color-swatch{ width:26px; height:26px; border-radius:50%; border:2px solid var(--gold-light); box-shadow:0 0 10px rgba(0,0,0,0.4), 0 0 8px currentColor; flex-shrink:0; }
+  .lucky-color-text{ font-size:13px; color:var(--cream); }
+  .lucky-color-text b{ color:var(--gold-light); }
+
+  .slip-footer-note{ position:relative; z-index:2; text-align:center; margin-top:12px; font-size:11.5px; color:var(--gold-dim); letter-spacing:1px; }
+
+  .action-row{ display:flex; gap:10px; margin-top:16px; width:100%; }
+  .again-btn{
+    flex:1; padding:12px; border-radius:12px; border:1px solid rgba(201,162,39,0.4);
+    background:transparent; color:var(--gold-light); font-family:'Prompt',sans-serif; font-size:14px; font-weight:500;
+    cursor:pointer; transition:background .2s, border-color .2s;
+  }
+  .again-btn:hover{ background:rgba(201,162,39,0.08); border-color:var(--gold); }
+
+  /* Historical stats section */
+  .stats-card{
+    width:100%; margin-top:16px;
+    background:linear-gradient(145deg, rgba(122,31,79,0.10), rgba(255,255,255,0.015));
+    border:1px solid rgba(201,162,39,0.25); border-radius:16px; padding:18px;
+  }
+  .stats-title{ display:flex; align-items:center; gap:8px; font-family:'Cinzel',serif; font-size:14.5px; color:var(--gold-light); margin-bottom:10px; }
+  .stats-section{ margin-bottom:18px; }
+  .stats-section:last-of-type{ margin-bottom:6px; }
+  .stats-section-title{
+    font-family:'Cinzel',serif; font-size:12.5px; color:var(--gold); letter-spacing:0.5px;
+    margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid rgba(201,162,39,0.25);
+  }
+  .stats-sub{ font-size:11px; color:var(--text-muted); margin-bottom:10px; line-height:1.6; }
+  table.stats-table{ width:100%; border-collapse:collapse; font-size:12.5px; }
+  table.stats-table th{ text-align:center; color:var(--gold); font-weight:500; font-size:11px; padding:6px 4px; border-bottom:1px solid rgba(201,162,39,0.3); }
+  table.stats-table td{ text-align:center; padding:8px 4px; color:var(--cream); border-bottom:1px solid rgba(255,255,255,0.06); }
+  table.stats-table td.num1{ font-family:'Cinzel',serif; font-weight:600; color:var(--gold-light); letter-spacing:1px; }
+  table.stats-table td.num2{ font-family:'Cinzel',serif; font-weight:600; color:var(--violet-light); letter-spacing:1px; }
+  .stats-disclaimer{ margin-top:10px; font-size:10.5px; color:var(--gold-dim); line-height:1.6; text-align:center; }
+
+  footer{ margin-top:auto; padding:26px 10px 10px; text-align:center; max-width:480px; }
+  .disclaimer{ font-size:11px; color:var(--text-muted); line-height:1.7; opacity:0.8; }
+  .brand-foot{ font-size:11px; color:var(--gold-dim); margin-top:10px; letter-spacing:1.5px; }
+
+  @media (max-width:380px){
+    .tip-grid{ width:140px; }
+    .tip-grid .cell{ font-size:19px; }
+    .tip-grid .cell.center-box{ font-size:21px; }
+    .tip-label{ min-width:72px; font-size:12.5px; }
+    .tip-value, .tip-value-col div{ font-size:13px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars-layer" id="starsLayer"></div>
+<div class="smoke-layer">
+  <div class="smoke s1"></div>
+  <div class="smoke s2"></div>
+  <div class="smoke s3"></div>
+</div>
+
+<div class="container">
+  <header>
+    <div class="emblem">✦ 🌙 ✧</div>
+    <h1>สถาบันคำนวณเลขมงคล</h1>
+    <p class="subtitle">ผสานศาสตร์ไพ่ทาโร่และพลังดวงดาว เพื่อค้นหาเลขนำโชคที่ซ่อนอยู่ในดวงชะตาของท่าน</p>
+    <div class="divider"></div>
+  </header>
+
+  <div class="input-card">
+    <div class="input-group">
+      <label for="zodiacSelect">🔮 ราศีเกิดของท่าน</label>
+      <select id="zodiacSelect">
+        <option value="mesha">ราศีเมษ (13 เม.ย. - 13 พ.ค.)</option>
+        <option value="vrishabha">ราศีพฤษภ (14 พ.ค. - 13 มิ.ย.)</option>
+        <option value="mithuna">ราศีเมถุน (14 มิ.ย. - 14 ก.ค.)</option>
+        <option value="karka">ราศีกรกฎ (15 ก.ค. - 16 ส.ค.)</option>
+        <option value="simha">ราศีสิงห์ (17 ส.ค. - 16 ก.ย.)</option>
+        <option value="kanya">ราศีกันย์ (17 ก.ย. - 16 ต.ค.)</option>
+        <option value="tula">ราศีตุลย์ (17 ต.ค. - 15 พ.ย.)</option>
+        <option value="vrishchika">ราศีพิจิก (16 พ.ย. - 15 ธ.ค.)</option>
+        <option value="dhanu">ราศีธนู (16 ธ.ค. - 13 ม.ค.)</option>
+        <option value="makara">ราศีมังกร (14 ม.ค. - 12 ก.พ.)</option>
+        <option value="kumbha">ราศีกุมภ์ (13 ก.พ. - 13 มี.ค.)</option>
+        <option value="meena">ราศีมีน (14 มี.ค. - 12 เม.ย.)</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <label for="daySelect">🌙 วันเกิด</label>
+      <select id="daySelect">
+        <option value="sun">วันอาทิตย์</option>
+        <option value="mon">วันจันทร์</option>
+        <option value="tue">วันอังคาร</option>
+        <option value="wed">วันพุธ</option>
+        <option value="thu">วันพฤหัสบดี</option>
+        <option value="fri">วันศุกร์</option>
+        <option value="sat">วันเสาร์</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="mystic-loader" id="mysticLoader">
+    <div class="mystic-ring"></div>
+    <div class="mystic-text" id="mysticText">กำลังคำนวณดวงชะตา...</div>
+  </div>
+
+  <button class="reveal-btn" id="revealBtn">
+    <span class="btn-label">✨ เปิดโผยรับโชค ✨</span>
+    <span class="btn-loading-text">กำลังเปิดโผย...</span>
+  </button>
+
+  <div class="slip-wrap" id="slipWrap">
+    <div class="slip">
+      <div class="slip-corner tl"></div>
+      <div class="slip-corner tr"></div>
+      <div class="slip-corner bl"></div>
+      <div class="slip-corner br"></div>
+      <div class="slip-header">
+        <div class="stamp">โผยเลขนำโชคเฉพาะบุคคล</div>
+        <h2>ดวงเลขประจำวันนี้</h2>
+        <div class="seed-line" id="seedLine">อ้างอิงจาก: -</div>
+      </div>
+
+      <div class="tip-grid-wrap">
+        <div class="tip-grid">
+          <div class="cell line-r line-b"></div>
+          <div class="cell line-b" id="cellTop"></div>
+          <div class="cell line-b"></div>
+          <div class="cell line-r line-b" id="cellLeft"></div>
+          <div class="cell line-r line-b center-box" id="cellCenter"></div>
+          <div class="cell line-b" id="cellRight"></div>
+          <div class="cell line-r"></div>
+          <div class="cell" id="cellBottom"></div>
+          <div class="cell"></div>
+        </div>
+      </div>
+
+      <div class="tip-lines">
+        <div class="tip-row"><span class="tip-label">เลขเด่น</span><span class="tip-value" id="hotDigitText">-</span></div>
+        <div class="tip-row"><span class="tip-label">สองตัวบน</span><span class="tip-value" id="topTwoText">-</span></div>
+        <div class="tip-row"><span class="tip-label">สามตัวบน</span><span class="tip-value" id="topThreeText">-</span></div>
+        <div class="tip-row"><span class="tip-label">เลขล่าง</span><span class="tip-value" id="weakDigitText">-</span></div>
+        <div class="tip-row"><span class="tip-label">สองตัวล่าง</span><span class="tip-value" id="bottomTwoText">-</span></div>
+        <div class="tip-row">
+          <span class="tip-label">สามตัวล่าง</span>
+          <div class="tip-value-col">
+            <div id="bottomThreeRow1">-</div>
+            <div id="bottomThreeRow2">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lucky-color-row" id="luckyColorRow">
+        <div class="color-swatch" id="colorSwatch"></div>
+        <div class="lucky-color-text">สีนำโชคประจำวัน: <b id="colorName">-</b></div>
+      </div>
+
+      <div class="slip-footer-note">ขอให้ท่านโชคดี ร่ำรวย สมปรารถนา 🙏</div>
+    </div>
+    <div class="action-row">
+      <button class="again-btn" id="againBtn">🔄 สุ่มโผยใหม่</button>
+    </div>
+  </div>
+
+  <div class="stats-card">
+    <div class="stats-title">📊 สถิติเลขย้อนหลัง</div>
+
+    <div class="stats-section">
+      <div class="stats-section-title">ย้อนหลัง 5 งวดล่าสุด</div>
+      <div class="stats-sub" id="statsSub">ข้อมูลสถิติงวดที่ผ่านมา สำหรับประกอบการพิจารณาเท่านั้น</div>
+      <table class="stats-table">
+        <thead>
+          <tr><th>งวดวันที่</th><th>รางวัลที่ 1</th><th>เลขท้าย 2 ตัว</th></tr>
+        </thead>
+        <tbody id="statsBody"></tbody>
+      </table>
+    </div>
+
+    <div class="stats-section">
+      <div class="stats-section-title">สถิติวันเดียวกัน ย้อนหลัง 5 ปี</div>
+      <div class="stats-sub" id="statsSubYearly">เปรียบเทียบงวดวันที่เดียวกันของแต่ละปีที่ผ่านมา</div>
+      <table class="stats-table">
+        <thead>
+          <tr><th>งวดวันที่</th><th>รางวัลที่ 1</th><th>เลขท้าย 2 ตัว</th></tr>
+        </thead>
+        <tbody id="statsBodyYearly"></tbody>
+      </table>
+    </div>
+
+    <div class="stats-disclaimer">* ข้อมูลจำลองเพื่อการอ้างอิงและความบันเทิงเท่านั้น มิใช่ผลรางวัลจริง กรุณาตรวจสอบผลรางวัลอย่างเป็นทางการจากสำนักงานสลากกินแบ่งรัฐบาล</div>
+  </div>
+
+  <footer>
+    <p class="disclaimer">
+      คำเตือน: ระบบนี้จัดทำขึ้นเพื่อความบันเทิงและเป็นเพียงแนวทางเท่านั้น โปรดใช้วิจารณญาณในการตัดสินใจ (ไม่อนุญาตให้นำไปใช้ในการพนันที่ผิดกฎหมาย)
+    </p>
+    <div class="brand-foot">✦ สถาบันคำนวณเลขมงคล ✦</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const revealBtn = document.getElementById('revealBtn');
+  const mysticLoader = document.getElementById('mysticLoader');
+  const mysticText = document.getElementById('mysticText');
+  const slipWrap = document.getElementById('slipWrap');
+  const seedLine = document.getElementById('seedLine');
+  const cellTop = document.getElementById('cellTop');
+  const cellLeft = document.getElementById('cellLeft');
+  const cellCenter = document.getElementById('cellCenter');
+  const cellRight = document.getElementById('cellRight');
+  const cellBottom = document.getElementById('cellBottom');
+  const hotDigitText = document.getElementById('hotDigitText');
+  const topTwoText = document.getElementById('topTwoText');
+  const topThreeText = document.getElementById('topThreeText');
+  const weakDigitText = document.getElementById('weakDigitText');
+  const bottomTwoText = document.getElementById('bottomTwoText');
+  const bottomThreeRow1 = document.getElementById('bottomThreeRow1');
+  const bottomThreeRow2 = document.getElementById('bottomThreeRow2');
+  const zodiacSelect = document.getElementById('zodiacSelect');
+  const daySelect = document.getElementById('daySelect');
+  const againBtn = document.getElementById('againBtn');
+  const starsLayer = document.getElementById('starsLayer');
+  const colorSwatch = document.getElementById('colorSwatch');
+  const colorName = document.getElementById('colorName');
+  const statsSub = document.getElementById('statsSub');
+  const statsBody = document.getElementById('statsBody');
+  const statsSubYearly = document.getElementById('statsSubYearly');
+  const statsBodyYearly = document.getElementById('statsBodyYearly');
+
+  const loadingPhrases = [
+    "กำลังคำนวณดวงชะตา...",
+    "กำลังสับไพ่แห่งโชคชะตา...",
+    "กำลังเรียงเลขนำโชค...",
+    "ใกล้เปิดโผยแล้ว..."
+  ];
+
+  // Thai traditional day-of-week lucky colors
+  const dayColors = {
+    sun:  { name: 'สีแดง',        hex: '#e05263' },
+    mon:  { name: 'สีเหลือง',      hex: '#f0c419' },
+    tue:  { name: 'สีชมพู',       hex: '#ff7fab' },
+    wed:  { name: 'สีเขียว',      hex: '#3fae6a' },
+    thu:  { name: 'สีส้ม',        hex: '#e8823a' },
+    fri:  { name: 'สีฟ้า',        hex: '#4aa3e0' },
+    sat:  { name: 'สีม่วง',       hex: '#8e5cd9' }
+  };
+
+  function randInt(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
+  function randFloat(min, max){ return min + Math.random() * (max - min); }
+  function pad(num, len){ return String(num).padStart(len, '0'); }
+
+  function initStarfield(){
+    const count = 70;
+    let html = '';
+    for(let i=0;i<count;i++){
+      const size = randFloat(1, 3).toFixed(1);
+      const top = randFloat(0, 100).toFixed(2);
+      const left = randFloat(0, 100).toFixed(2);
+      const dur = randFloat(1.8, 4.5).toFixed(2);
+      const delay = randFloat(0, 4).toFixed(2);
+      html += '<div class="star" style="width:'+size+'px;height:'+size+'px;top:'+top+'%;left:'+left+'%;animation-duration:'+dur+'s;animation-delay:'+delay+'s;"></div>';
+    }
+    starsLayer.innerHTML = html;
+  }
+
+  // Simple deterministic seeded RNG so "history" stays consistent per date
+  function seededRandom(seed){
+    let s = seed % 2147483647;
+    if (s <= 0) s += 2147483646;
+    return function(){
+      s = (s * 16807) % 2147483647;
+      return (s - 1) / 2147483646;
+    };
+  }
+  // FNV-1a with an integer-hash avalanche finalizer so dates that differ by
+  // only one trailing character (e.g. neighboring years) still hash far apart.
+  function hashString(str){
+    let h = 2166136261;
+    for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b);
+    h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b);
+    h ^= h >>> 16;
+    return (h >>> 0) || 1;
+  }
+
+  function uniqueTwoDigits(n){
+    const set = new Set();
+    while(set.size < n){ set.add(pad(randInt(0,99), 2)); }
+    return Array.from(set);
+  }
+  function uniqueThreeDigits(n){
+    const set = new Set();
+    while(set.size < n){ set.add(pad(randInt(0,999), 3)); }
+    return Array.from(set);
+  }
+
+  // Generate a traditional Thai lottery tip-sheet number set:
+  // a featured/weak digit pair plus top & bottom 2-digit / 3-digit groups.
+  function generateTipSet(){
+    const hotDigit = randInt(0,9);
+    let weakDigit = randInt(0,9);
+    while(weakDigit === hotDigit){ weakDigit = randInt(0,9); }
+    return {
+      hotDigit, weakDigit,
+      gridLeft: randInt(0,9),
+      gridCenter: randInt(0,9),
+      gridRight: randInt(0,9),
+      topTwo: uniqueTwoDigits(4),
+      topThree: uniqueThreeDigits(3),
+      bottomTwo: uniqueTwoDigits(3),
+      bottomThree: uniqueThreeDigits(4)
+    };
+  }
+
+  function renderSlip(){
+    const data = generateTipSet();
+
+    cellTop.innerHTML = data.hotDigit + '<sup>°</sup>';
+    cellLeft.textContent = data.gridLeft;
+    cellCenter.textContent = data.gridCenter;
+    cellRight.textContent = data.gridRight;
+    cellBottom.textContent = data.weakDigit;
+
+    hotDigitText.textContent = data.hotDigit;
+    topTwoText.textContent = data.topTwo.join(', ');
+    topThreeText.textContent = data.topThree.join(', ');
+    weakDigitText.textContent = data.weakDigit;
+    bottomTwoText.textContent = data.bottomTwo.join(', ');
+    bottomThreeRow1.textContent = data.bottomThree[0] + '-' + data.bottomThree[1];
+    bottomThreeRow2.textContent = data.bottomThree[2] + '-' + data.bottomThree[3];
+
+    // Lucky color from selected birth day
+    const dc = dayColors[daySelect.value] || dayColors.sun;
+    colorSwatch.style.background = dc.hex;
+    colorSwatch.style.color = dc.hex;
+    colorName.textContent = dc.name;
+  }
+
+  function getSeedLabel(){
+    const zodiacText = zodiacSelect.options[zodiacSelect.selectedIndex].text.split(' (')[0];
+    const dayText = daySelect.options[daySelect.selectedIndex].text;
+    return zodiacText + ' • ' + dayText;
+  }
+
+  function isDrawDay(d){ return d.getDate() === 1 || d.getDate() === 16; }
+  function stepBackDay(d){
+    const nd = new Date(d);
+    nd.setDate(nd.getDate() - 1);
+    return nd;
+  }
+
+  function renderStatRow(tbody, d){
+    const dateStr = d.toLocaleDateString('th-TH', { day:'numeric', month:'short', year:'numeric' });
+    const seed = hashString(dateStr);
+    const rng = seededRandom(seed);
+    const first = pad(Math.floor(rng() * 1000000), 6);
+    const n2 = pad(Math.floor(rng() * 100), 2);
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + dateStr + '</td><td class="num1">' + first + '</td><td class="num2">' + n2 + '</td>';
+    tbody.appendChild(tr);
+  }
+
+  // Section 1: last 5 draws using the actual GLO cadence (1st & 16th of month)
+  function renderRecentStats(){
+    const today = new Date();
+    const draws = [];
+    let cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+    while (draws.length < 5) {
+      if (isDrawDay(cursor) && cursor <= today) {
+        draws.push(new Date(cursor));
+      }
+      cursor = stepBackDay(cursor);
+    }
+
+    statsBody.innerHTML = '';
+    draws.forEach(d => renderStatRow(statsBody, d));
+    statsSub.textContent = 'อ้างอิงงวดล่าสุด ' + draws[0].toLocaleDateString('th-TH', { day:'numeric', month:'long', year:'numeric' }) + ' และย้อนหลัง';
+
+    return draws[0];
+  }
+
+  // Section 2: the same calendar day/month, across the previous 5 years
+  function renderYearlyStats(latestDraw){
+    const years = [];
+    for(let y = 1; y <= 5; y++){
+      years.push(new Date(latestDraw.getFullYear() - y, latestDraw.getMonth(), latestDraw.getDate()));
+    }
+
+    statsBodyYearly.innerHTML = '';
+    years.forEach(d => renderStatRow(statsBodyYearly, d));
+    const dayMonthLabel = latestDraw.toLocaleDateString('th-TH', { day:'numeric', month:'long' });
+    statsSubYearly.textContent = 'สถิติวันที่ ' + dayMonthLabel + ' ย้อนหลัง 5 ปีที่ผ่านมา';
+  }
+
+  function renderStats(){
+    const latestDraw = renderRecentStats();
+    renderYearlyStats(latestDraw);
+  }
+
+  function startReveal(){
+    revealBtn.disabled = true;
+    revealBtn.classList.add('working');
+    mysticLoader.classList.add('show');
+    slipWrap.classList.remove('show');
+
+    let phraseIdx = 0;
+    mysticText.textContent = loadingPhrases[0];
+    const phraseInterval = setInterval(() => {
+      phraseIdx = (phraseIdx + 1) % loadingPhrases.length;
+      mysticText.textContent = loadingPhrases[phraseIdx];
+    }, 650);
+
+    const totalDelay = 2400 + randInt(0, 600);
+
+    setTimeout(() => {
+      clearInterval(phraseInterval);
+      revealBtn.classList.remove('working');
+      mysticLoader.classList.remove('show');
+      revealBtn.disabled = false;
+
+      seedLine.textContent = 'อ้างอิงจาก: ' + getSeedLabel();
+      renderSlip();
+      slipWrap.classList.add('show');
+      slipWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, totalDelay);
+  }
+
+  revealBtn.addEventListener('click', startReveal);
+  againBtn.addEventListener('click', () => {
+    slipWrap.classList.remove('show');
+    startReveal();
+  });
+
+  initStarfield();
+  renderStats();
+})();
+</script>
+
+</body>
+</html>
